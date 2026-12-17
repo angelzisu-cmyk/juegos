@@ -368,5 +368,9 @@ const h=window.claude?.hot;h?.snapshot?.(()=>({li}));h?.ready?h.ready(boot):boot
 window.pingo={K,step,draw,start,get s(){return{P,mode,li,hearts,nf,ns,done,lv,solid,crates,E,rolls,floes,muertes,cam}},set hearts(v){hearts=v},go(x){P.x=x*T;P.y=surf(x)*T-46;cam=Math.max(0,P.x-W*.4)}};
 }
 </script>
+<script>
+/* contador de jugadas: suma una por visita, al empezar a jugar; no manda ningún dato de la persona */
+{let n=0;document.getElementById('menu').addEventListener('click',e=>{if(n||!/github\.io$/.test(location.hostname)||navigator.webdriver||!e.target.closest('#go,[data-l],[data-i]'))return;n=1;fetch('https://abacus.jasoncameron.dev/hit/storetrelew.com.ar/pingo').catch(()=>{})},true)}
+</script>
 </body>
 </html>
