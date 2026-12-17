@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8"><meta name="robots" content="noindex">
-<title>Pingo al viento</title>
+<title>Pingüinito al viento</title>
 <meta name="claude:search" content="Juego de plataformas en español para el navegador, versión completa del primer mundo. Un pingüino con bufanda recorre un mapa de playa con cinco niveles, junta pescaditos para comprar gorros y bufandas, gana logros y enfrenta a un lobo marino. Controles táctiles y teclado. También: side-scroller, platformer, juego de saltos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -82,7 +82,7 @@ h1{margin:0;font:400 clamp(38px,9vw,68px)/1 "Titan One",Nunito,sans-serif;color:
 </style>
   <div id="bos" hidden><u><i></i></u></div>
   <div id="menu">
-    <h1 id="ttl">Pingo al viento</h1>
+    <h1 id="ttl">Pingüinito al viento</h1>
     <p id="sub"></p>
     <button class="go" id="go">Jugar</button>
     <div class="row" id="extra"></div>
@@ -323,7 +323,7 @@ function move(p){
 const el=(x,y,a,b,r=0,f)=>{if(f)c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()};
 const poly=(f,...p)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
 const rr=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
-const CHR={c0:['Pingo',0,'#263145','#18202d','#303d55','#fffdf6'],c1:['Rosita',80,'#b8487e','#8a2f5c','#d0648f','#fff3f8'],c2:['Dorado',200,'#c98a12','#966306','#e0a52c','#fff9df'],c3:['Celeste',120,'#3a86b8','#256089','#559fd0','#f4fcff']};
+const CHR={c0:['Pingüinito',0,'#263145','#18202d','#303d55','#fffdf6'],c1:['Rosita',80,'#b8487e','#8a2f5c','#d0648f','#fff3f8'],c2:['Dorado',200,'#c98a12','#966306','#e0a52c','#fff9df'],c3:['Celeste',120,'#3a86b8','#256089','#559fd0','#f4fcff']};
 const SCA={s0:['Bufanda naranja',0,'#ff6a2b','#e0500f'],s1:['Bufanda violeta',30,'#9b59b6','#74398d'],s2:['Bufanda celeste',30,'#5fc3ee','#3397c4'],s3:['Bufanda verde',30,'#4fae5a','#348040'],s4:['Bufanda rosa',45,'#f71fa3','#bd0f79']};
 const HAT={h0:['Sin gorro',0],h1:['Gorra',50],h2:['Boina gaucha',70],h3:['Gorro navideño',60],h4:['Capitán',110],h5:['Corona',250]};
 const mk=(a,b,h)=>{const[, ,A,B,C,V]=CHR[a],[, ,s1,s2]=SCA[b];return{a:A,b:B,c:C,v:V,s:s1,s2,h}};
@@ -499,9 +499,9 @@ function hud(){$('hearts').innerHTML=innerWidth<480&&maxH()>3?HS(1)+hearts:Array
 let mt;function msg(s){$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,1900)}
 let act;
 function menu(k){mode=k=='pausa'?'pausa':k=='over'?'over':'menu';ver('menu');if(k=='over'){S.f+=nf;S.n.t=(S.n.t||0)+nf;save()}if(k!='pausa'&&k!='inicio')mu=null;
- const M={inicio:['Pingo al viento','Ayudá a Pingo a cruzar la costa patagónica y volver al faro con su familia. Un juego de Store Trelew.','Jugar',()=>{wake();irMapa()}],
+ const M={inicio:['Pingüinito al viento','Ayudá al pingüinito a cruzar la costa patagónica y volver al faro con su familia. Un juego de Store Trelew.','Jugar',()=>{wake();irMapa()}],
   pausa:['Pausa',lv.name+': '+lv.tip+'.','Seguir',resume],
-  over:['¡Uy, casi!',`Pingo se quedó sin corazones, pero te guardás los ${nf} pescaditos.`,'Reintentar',()=>start(li)],
+  over:['¡Uy, casi!',`El pingüinito se quedó sin corazones, pero te guardás los ${nf} pescaditos.`,'Reintentar',()=>start(li)],
   win:[lv.boss?'¡Playa conquistada!':'¡Llegaste al faro!',`Juntaste ${nf} pescaditos y ${ns} de 3 caracolas en ${lv.name}.`,li<L.length-1?'Siguiente':'Ver el mapa',()=>{if(li<L.length-1)li++;irMapa()}]}[k];
  $('ttl').textContent=M[0];$('sub').textContent=M[1];$('go').textContent=M[2];act=M[3];
  $('extra').innerHTML=k=='inicio'?'':'<button data-m>Ir al mapa</button>'+(k=='pausa'?'<button data-r>Empezar de nuevo</button>':'');

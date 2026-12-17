@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<title>Pingo al viento</title>
+<title>Pingüinito al viento</title>
 <meta name="claude:search" content="Juego de plataformas en español para el navegador. Un pingüino con bufanda corre, salta, planea y se desliza de panza por la costa patagónica juntando pescaditos hasta llegar al faro, entre banderas de Store Trelew y una avioneta con la web de la tienda. Tiene tres niveles ilustrados (playa, estepa con viento y noche de hielo), controles táctiles y de teclado. También: side-scroller, platformer, jueguito de saltos, arcade.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -52,7 +52,7 @@ h1{margin:0;font:400 clamp(38px,9vw,68px)/1 "Titan One",Nunito,sans-serif;color:
 #help{font-size:15px;background:#0a3540e6;border-radius:16px;padding:8px 16px;max-width:36em}
 </style>
   <div id="menu">
-    <h1 id="ttl">Pingo al viento</h1>
+    <h1 id="ttl">Pingüinito al viento</h1>
     <p id="sub"></p>
     <button class="go" id="go">Jugar</button>
     <div class="row" id="lv"></div>
@@ -331,11 +331,11 @@ function hud(){$('hearts').innerHTML=innerWidth<480&&maxH()>3?HS(1)+hearts:Array
 let mt;function msg(s){$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,1900)}
 let act;
 function menu(k){mode=k=='pausa'?'pausa':k=='over'?'over':'menu';$('menu').hidden=false;$('hud').hidden=true;$('pad').classList.add('off');$('msg').style.opacity=0;K.l=K.r=K.j=K.s=0;
- const M={inicio:['Pingo al viento','Ayudá a Pingo a cruzar la costa patagónica y volver al faro con su familia. Un juego de Store Trelew.','Jugar',()=>start(li)],
+ const M={inicio:['Pingüinito al viento','Ayudá al pingüinito a cruzar la costa patagónica y volver al faro con su familia. Un juego de Store Trelew.','Jugar',()=>start(li)],
   pausa:['Pausa',lv.name+': '+lv.tip,'Seguir',resume],
-  over:['¡Uy, casi!','Pingo se quedó sin corazones. Probá de nuevo, que ya le agarraste la mano.','Reintentar',()=>start(li)],
+  over:['¡Uy, casi!','El pingüinito se quedó sin corazones. Probá de nuevo, que ya le agarraste la mano.','Reintentar',()=>start(li)],
   win:['¡Llegaste al faro!',`Juntaste ${nf} pescaditos y ${ns} de 3 caracolas en ${lv.name}.`,'Siguiente nivel',()=>start(li+1)],
-  fin:['¡Pingo volvió a casa!',`Terminaste los tres niveles. En el último juntaste ${nf} pescaditos y ${ns} de 3 caracolas.`,'Jugar otra vez',()=>start(0)]}[k];
+  fin:['¡El pingüinito volvió a casa!',`Terminaste los tres niveles. En el último juntaste ${nf} pescaditos y ${ns} de 3 caracolas.`,'Jugar otra vez',()=>start(0)]}[k];
  $('ttl').textContent=M[0];$('sub').textContent=M[1];$('go').textContent=M[2];act=M[3];
  $('lv').innerHTML=L.map((l,i)=>`<button data-l="${i}" ${i>S.u?'disabled':''} aria-pressed="${i==li}">${l.name}${i>S.u?' (cerrado)':S.best[i]?` · ${S.best[i]}`:''}</button>`).join('');
  $('df').hidden=k=='pausa';$('df').innerHTML=['Tranqui, 5 corazones','Difícil, 3 corazones'].map((n,i)=>`<button data-d="${i}" aria-pressed="${S.hard==i}">${n}</button>`).join('');
