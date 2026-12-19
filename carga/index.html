@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cargá la camioneta</title>
-<meta name="claude:search" content="Juego de encastrar cajas en español para el navegador. Acomodás cajas de productos que caen dentro de una camioneta violeta de Store Trelew, completás filas para despacharlas y mandás envíos a distintas ciudades de Chubut y del país. Tiene autoelevador, caja guardada y dos dificultades. También: rompecabezas de bloques que caen, puzzle de bloques.">
+<meta name="claude:search" content="Juego de encastrar cajas en español para el navegador. Acomodás cajas de productos que caen dentro de una camioneta violeta de Store Trelew, completás filas para despacharlas y mandás envíos a distintas ciudades de Chubut y del país. Tiene diez envíos, modo infinito, autoelevador y caja guardada. También: rompecabezas de bloques que caen, puzzle de bloques.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
 <style>
@@ -49,6 +49,13 @@ h1{margin:0;font:400 clamp(36px,9vw,66px)/1 "Titan One",Nunito,sans-serif;color:
 #pts b,#rec b{font:inherit}
 @media (pointer:coarse){#mv{display:flex}}
 @media (pointer:coarse) and (orientation:landscape){body{display:block}#stage{height:100%}#pad{position:absolute;inset:auto 0 0;background:none;pointer-events:none;opacity:.9}#pad button,#pad b{pointer-events:auto}#mv{max-width:none}#mv b{flex:none;width:76px}#mv #kr{margin-right:auto}#sec{position:absolute;bottom:100px;left:14px;width:auto;flex-direction:column}#menu{gap:7px}#help{display:none}}
+#lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(430px,100%)}
+#lv button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:14px;line-height:1.15}
+#lv b{font:400 20px/1 "Titan One",Nunito,sans-serif}
+
+#menu{justify-content:safe center!important;align-content:safe center!important}
+#lv button:disabled{opacity:1;background:#cbc3c4;color:#5a5262}
+@media (max-height:480px){#menu{gap:8px;padding:8px}#menu h1{font-size:30px}#sub{padding:5px 14px;font-size:15px}.go{padding:8px 26px;font-size:20px}#lv button{min-height:44px;padding:3px}}
 </style>
 </head>
 <body>
@@ -62,6 +69,8 @@ h1{margin:0;font:400 clamp(36px,9vw,66px)/1 "Titan One",Nunito,sans-serif;color:
     <h1 id="ttl">Cargá la camioneta</h1>
     <p id="sub"></p>
     <button class="go" id="go">Empezar a cargar</button>
+    <div class="row" id="lv"></div>
+    <div class="row" id="mod"></div>
     <div class="row" id="df"></div>
     <div class="row"><a href="https://www.storetrelew.com.ar" target="_blank" rel="noopener">Visitar Store Trelew</a></div>
     <p id="help"></p>
@@ -88,7 +97,9 @@ const P=[
  {n:'Cafetera',m:['..X','XXX','...'],a:'#d39a5b',b:'#96622c'},
  {n:'Joystick',m:['.X.','XXX','...'],a:'#8f83f0',b:'#584bb8'}];
 const DEST=['Trelew','Rawson','Playa Unión','Gaiman','Puerto Madryn','Dolavon','Comodoro','Esquel','Viedma','Bariloche','Neuquén','Bahía Blanca','Mar del Plata','Buenos Aires','Rosario','Córdoba','Mendoza','Salta','Ushuaia'];
-let S={rec:0,snd:2,hard:0};try{S={...S,...JSON.parse(localStorage.getItem('carga')||'{}')}}catch{}
+const CAMP=['Trelew','Rawson','Playa Unión','Gaiman','Puerto Madryn','Comodoro','Esquel','Bariloche','Buenos Aires','Ushuaia'];
+let camp=1,au;const dest=()=>camp?CAMP[Math.min(9,viaje)]:DEST[viaje%DEST.length];
+let S={u:0,fin:0,rec:0,snd:2,hard:0};try{S={...S,...JSON.parse(localStorage.getItem('carga')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('carga',JSON.stringify(S))}catch{}};
 let mode='menu',B=[],cur=null,nx=[],bag=[],hold=null,held=0,pts=0,viaje=0,fil=0,meta=5,carga=0,auto=0,t=0,ft=0,lk=0,clr=null,sale=0,parts=[],shake=0,combo=0,K={l:0,r:0,d:0},last2=0;
 const empty=()=>Array.from({length:NY},()=>Array(NX).fill(null));
@@ -98,7 +109,8 @@ function neu(k){const m=P[k].m,q={k,m,x:Math.floor((NX-m[0].length)/2),y:0};whil
 const cells=q=>{const o=[];q.m.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]=='X')o.push([q.x+x,q.y+y])});return o};
 const ok=q=>cells(q).every(([x,y])=>x>=0&&x<NX&&y<NY&&(y<0||!B[y][x]));
 function spawn(k){cur=neu(k??nx.shift());while(nx.length<3)nx.push(pick());ft=lk=0;if(!ok(cur)){mode='over';snd(300,60,.7,'sawtooth',.09);shake=14;setTimeout(()=>mode=='over'&&menu('over'),900)}}
-function start(){wake();B=empty();nx=[pick(),pick(),pick()];hold=null;held=0;pts=0;viaje=0;fil=0;meta=5;carga=0;auto=1;clr=null;sale=0;parts=[];combo=0;spawn();resume();msg('Envío a '+DEST[0])}
+function mezcla(){B=empty();if(!camp||viaje<3)return;const n=Math.min(4,(viaje-1)/2|0);let h=Math.random()*NX|0;for(let y=NY-n;y<NY;y++){h=(h+2+(Math.random()*4|0))%NX;for(let x=0;x<NX;x++)if(x!=h)B[y][x]={k:(x*3+y*5+viaje)%8,u:0,d:0,l:0,r:0,i:1}}}
+function start(n=-1){wake();camp=n>=0?1:0;nx=[pick(),pick(),pick()];hold=null;held=0;pts=0;viaje=Math.max(0,n);fil=0;meta=Math.min(12,5+viaje);carga=0;mezcla();auto=1;clr=null;sale=0;parts=[];combo=0;spawn();resume();msg((camp?`Envío ${viaje+1} de 10: `:'Envío a ')+dest())}
 const mv=(dx,dy)=>{if(!cur)return 0;const q={...cur,x:cur.x+dx,y:cur.y+dy};if(!ok(q))return 0;cur=q;if(dx||dy)lk=Math.min(lk,dx?0:lk);return 1};
 const lado=k=>{K[k]=1;if(k!='d'&&can()&&mv(k=='l'?-1:1,0))snd(260,280,.03,'triangle',.05)};
 const can=()=>mode=='play'&&cur&&!clr&&!sale;
@@ -113,11 +125,11 @@ function fijar(){const id=cells(cur),set=new Set(id.map(q=>q+'')),ic=id[Math.flo
 function limpiar(){const{r,fk}=clr,ks=new Set(r);clr=null;for(const y of r)B[y].forEach((q,x)=>{if(q)for(let i=0;i<4;i++)parts.push({x:x*C+20,y:y*C+20,vx:(Math.random()-.5)*8,vy:-Math.random()*6,l:30+Math.random()*14,r:3+Math.random()*4,c:[P[q.k].a,'#fff','#f71fa3'][i%3]})});
  const N=[];for(let y=0;y<NY;y++){if(ks.has(y))continue;N.push(B[y].map(q=>q&&{...q,u:q.u&&!ks.has(y-1),d:q.d&&!ks.has(y+1)}))}while(N.length<NY)N.unshift(Array(NX).fill(null));B=N;
  if(fk){cur&&(()=>{while(!ok(cur)&&cur.y>-3)cur.y--})();return hud()}
- fil+=r.length;carga+=r.length;if(carga>=8){carga-=8;auto=Math.min(3,auto+1);setTimeout(()=>msg('¡Ganaste un autoelevador!',1100),500)}
- if(fil>=meta){sale=1;const v=B.flat().filter(q=>!q).length;pts+=200+v*2;tune([523,659,784,1047,1319],.1);msg('¡Salió el envío a '+DEST[viaje%DEST.length]+'!',1700)}else spawn();hud()}
-const vel=()=>S.hard?Math.max(7,38-viaje*4):Math.max(13,58-viaje*5);
+ fil+=r.length;carga+=r.length;if(carga>=8){carga-=8;auto=Math.min(3,auto+1);au=setTimeout(()=>msg('¡Ganaste un autoelevador!',1100),500)}
+ if(fil>=meta){sale=1;const v=B.flat().filter(q=>!q).length;pts+=200+v*2;tune([523,659,784,1047,1319],.1);msg('¡Salió el envío a '+dest()+'!',1700)}else spawn();hud()}
+const vel=()=>camp?(S.hard?Math.max(10,40-viaje*3.2):Math.max(21,58-viaje*4)):S.hard?Math.max(7,38-viaje*4):Math.max(13,58-viaje*5);
 function step(){t++;if(shake)shake--;parts=parts.filter(p=>(p.x+=p.vx,p.y+=p.vy,p.vy+=.28,--p.l>0));if(mode!='play')return;
- if(sale){sale++;if(sale==42)snd(70,160,.9,'sawtooth',.07);if(sale==96){B=empty();viaje++;fil=0;meta=Math.min(12,5+viaje);hud()}if(sale>=150){sale=0;msg('Envío a '+DEST[viaje%DEST.length]);spawn()}return}
+ if(sale){sale++;if(sale==42)snd(70,160,.9,'sawtooth',.07);if(sale==96){viaje++;fil=0;meta=Math.min(12,5+viaje);if(camp){S.u=Math.max(S.u,Math.min(9,viaje));if(viaje>9)S.fin=1;save();if(viaje>9){sale=0;viaje=9;B=empty();clearTimeout(au);return menu('fin')}}mezcla();hud()}if(sale>=150){sale=0;msg('Envío a '+dest());spawn()}return}
  if(clr){if(!--clr.t)limpiar();return}if(!cur)return;
  for(const[k,d]of[['l',-1],['r',1]])if(K[k]){const n=K[k]++;if(n>11&&n%3==0)if(mv(d,0))snd(260,280,.03,'triangle',.05)}
  ft+=K.d?Math.max(1,vel()/3):1;if(ft>=vel()){ft=0;if(mv(0,1)){if(K.d)pts++}}
@@ -160,7 +172,7 @@ function logoAt(a,b,w){if(LOGO.complete&&LOGO.naturalWidth)c.drawImage(LOGO,a-w/
 /* camioneta vista de atrás; origen: esquina superior izquierda de la caja de carga */
 function camion(p){const w=BW+68,x=-34;el(BW/2,BH+84,w*.56,15,'#0005');rr(x+10,BH+22,70,62,12,'#17141c');rr(x+w-80,BH+22,70,62,12,'#17141c');
  const g=c.createLinearGradient(0,-60,0,BH+40);g.addColorStop(0,'#b573d2');g.addColorStop(1,'#7a3d99');rr(x,-58,w,BH+108,26,g);rr(x+10,-52,w-20,9,5,'#d9a8ec');
- rr(40,-40,BW-80,30,10,'#3a1652');c.fillStyle='#ffc72e';c.font='19px "Titan One",sans-serif';c.textAlign='center';c.fillText(DEST[viaje%DEST.length].toUpperCase(),BW/2,-18,BW-100);
+ rr(40,-40,BW-80,30,10,'#3a1652');c.fillStyle='#ffc72e';c.font='19px "Titan One",sans-serif';c.textAlign='center';c.fillText(dest().toUpperCase(),BW/2,-18,BW-100);
  rr(-9,-8,BW+18,BH+16,8,'#4d2168');rr(-3,-3,BW+6,BH+6,4,'#2a1138');c.fillStyle='#351749';for(let i=0;i<NX;i+=2)c.fillRect(i*C,0,C,BH);c.strokeStyle='#ffffff12';c.lineWidth=1;for(let y=1;y<NY;y++){c.beginPath();c.moveTo(0,y*C);c.lineTo(BW,y*C);c.stroke()}
  const br=sale>0&&sale<42;for(const q of[x+6,x+w-21]){rr(q,BH-120,15,64,5,br||!sale?'#ff4d5e':'#c22a3a');rr(q,BH-50,15,26,4,'#ffd166')}
  rr(x-6,BH+16,w+12,30,10,'#2b1838');rr(BW/2-46,BH+19,92,24,4,'#fff');c.fillStyle='#24102f';c.font='15px "Titan One",sans-serif';c.fillText('STORE',BW/2,BH+37);
@@ -180,17 +192,18 @@ function draw(){c.setTransform(sc,0,0,sc,0,0);fondo();if(shake&&!calm)c.translat
   if(tall){const y=62,a=W/2-206;panel(a,y,96,78,'Guardada');if(hold!=null)mini(hold,a+48,y+49,18);panel(a+104,y,150,78,'Despacho');bar(a+118,y+30,122);panel(a+262,y,150,78,'Próximas');nx.slice(0,2).forEach((k,i)=>mini(k,a+300+i*74,y+49,i?15:18))}
   else{const a=X0-230,b=X0+BW+74;panel(a,Y0+4,150,132,'Guardada');if(hold!=null)mini(hold,a+75,Y0+80,27);panel(a,Y0+150,150,84,'Despacho');bar(a+14,Y0+182,122);panel(b,Y0+4,150,300,'Próximas');nx.forEach((k,i)=>mini(k,b+75,Y0+74+i*88,i?23:28))}}}
 /* ---------- interfaz ---------- */
-function hud(){$('pts').textContent=pts+' puntos';$('rec').hidden=innerWidth<400;$('rec').textContent='Récord '+Math.max(S.rec,pts);$('bf').textContent='Autoelevador: '+auto;$('bf').disabled=!auto;$('bh').disabled=!!held;
+function hud(){$('pts').textContent=pts+' puntos';$('rec').hidden=!camp&&innerWidth<400;$('rec').textContent=camp?`Envío ${viaje+1} de 10`:'Récord '+Math.max(S.rec,pts);$('bf').textContent='Autoelevador: '+auto;$('bf').disabled=!auto;$('bh').disabled=!!held;
  $('bsnd').innerHTML=`<svg viewBox="0 0 30 18" width="27"><path fill="#fff" d="M1 6h4l6-5v16l-6-5H1z"/>${S.snd?'<path d="M14 5q4 4 0 8" fill="none" stroke="#fff" stroke-width="2"/>':'<path d="m14 6 6 6m0-6-6 6" stroke="#fff" stroke-width="2"/>'}${S.snd>1?'<path fill="#fff" d="M22 2l6-1v10a2.5 2 0 1 1-2-2V4l-2 .4V13a2.5 2 0 1 1-2-2z"/>':''}</svg>`}
 let mt;function msg(s,ms=1500){$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,ms)}
 let act;function menu(k){mode=k=='pausa'?'pausa':k=='over'?'over':'menu';$('menu').hidden=false;$('hud').hidden=true;$('pad').classList.add('off');$('msg').style.opacity=0;K.l=K.r=K.d=0;
- const nr=k=='over'&&pts>S.rec;if(k=='over'){S.rec=Math.max(S.rec,pts);save()}
- const M={inicio:['Cargá la camioneta','Acomodá las cajas, completá filas y despachá envíos desde Trelew a todo el país.','Empezar a cargar',start],pausa:['Pausa','El envío a '+DEST[viaje%DEST.length]+' te espera.','Seguir',resume],
- over:[nr?'¡Nuevo récord!':'¡No entra más nada!',`Despachaste ${viaje} ${viaje==1?'envío':'envíos'} y sumaste ${pts} puntos. Tu récord es ${S.rec}.`,'Cargar de nuevo',start]}[k];
- $('ttl').textContent=M[0];$('sub').textContent=M[1];$('go').textContent=M[2];act=M[3];$('df').hidden=k=='pausa';$('df').innerHTML=['Tranqui','Difícil'].map((n,i)=>`<button data-d="${i}" aria-pressed="${S.hard==i}">${n}</button>`).join('');
+ const nr=!camp&&k=='over'&&pts>S.rec;if(k=='over'&&!camp){S.rec=Math.max(S.rec,pts);save()}
+ const M={inicio:['Cargá la camioneta','Acomodá las cajas, completá filas y despachá los diez envíos, de Trelew a Ushuaia.',S.u?'Seguir con el envío '+(S.u+1):'Empezar a cargar',()=>start(S.u)],pausa:['Pausa','El envío a '+dest()+' te espera.','Seguir',resume],
+ fin:['¡Llegaste a Ushuaia!',`Despachaste los diez envíos. Ahora probá cuánto aguantás en el modo infinito.`,'Modo infinito',()=>start(-1)],
+ over:camp?['¡No entra más nada!',`El envío a ${dest()} quedó a medias: ibas ${fil} de ${meta} filas.`,'Reintentar el envío',()=>start(viaje)]:[nr?'¡Nuevo récord!':'¡No entra más nada!',`Despachaste ${viaje} ${viaje==1?'envío':'envíos'} y sumaste ${pts} puntos. Tu récord es ${S.rec}.`,'Cargar de nuevo',()=>start(-1)]}[k];
+ $('ttl').textContent=M[0];$('sub').textContent=M[1];$('go').textContent=M[2];act=M[3];$('lv').hidden=$('mod').hidden=k=='pausa';$('lv').innerHTML=CAMP.map((n,i)=>`<button data-l="${i}" ${i>S.u?'disabled':''} aria-pressed="${camp&&i==(k=='inicio'?S.u:viaje)}" aria-label="Envío ${i+1}, ${n}${i>S.u?', cerrado':''}"><b>${i>S.u?'<svg viewBox="0 0 20 22" width="15"><path fill="currentColor" d="M4 9V6a6 6 0 0 1 12 0v3h1v12H3V9zm3 0h6V6a3 3 0 0 0-6 0z"/></svg>':i+1}</b>${i<S.u||S.fin?'<span>Listo</span>':''}</button>`).join('');$('mod').innerHTML=`<button data-i>Modo infinito${S.rec?`, récord ${S.rec}`:''}</button>`;$('df').hidden=k=='pausa';$('df').innerHTML=['Tranqui','Difícil'].map((n,i)=>`<button data-d="${i}" aria-pressed="${S.hard==i}">${n}</button>`).join('');
  $('help').textContent=touch?'Deslizá para mover, tocá para girar y deslizá rápido hacia abajo para soltar. El autoelevador saca las dos filas de abajo.':'Flechas para mover, arriba para girar, espacio para soltar, C para guardar, X para el autoelevador, P para pausar.'}
 function resume(){mode='play';$('menu').hidden=true;$('hud').hidden=false;$('pad').classList.remove('off');document.activeElement?.blur?.();size();hud()}
-$('go').onclick=()=>act();$('df').onclick=e=>{const b=e.target.closest('button');if(b){S.hard=+b.dataset.d;save();[...$('df').children].forEach(q=>q.setAttribute('aria-pressed',q==b))}};
+$('go').onclick=()=>act();$('lv').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)start(+b.dataset.l)};$('mod').onclick=e=>e.target.closest('button')&&start(-1);$('df').onclick=e=>{const b=e.target.closest('button');if(b){S.hard=+b.dataset.d;save();[...$('df').children].forEach(q=>q.setAttribute('aria-pressed',q==b))}};
 $('bpau').onclick=()=>mode=='play'&&menu('pausa');$('bsnd').onclick=e=>{S.snd=(S.snd+2)%3;save();hud();e.currentTarget.blur()};
 $('bh').onclick=e=>{guardar();e.currentTarget.blur()};$('bf').onclick=e=>{elevar();e.currentTarget.blur()};
 addEventListener('keydown',e=>{if(e.code=='KeyP'||e.code=='Escape'){if(mode=='play')menu('pausa');else if(mode=='pausa')resume();return}if(mode!='play')return;
