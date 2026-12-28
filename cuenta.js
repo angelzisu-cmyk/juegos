@@ -1,10 +1,11 @@
 /* Cuenta de jugador de Store Trelew: entrar con Google, guardar el avance y el premio del 10%. */
 (() => {
-  const JUEGOS = { pingo: 'Pingüinito al viento', reparto: 'Reparto en Trelew', carga: 'Cargá la camioneta', toninas: 'Dos toninas' };
+  const JUEGOS = { pingo: 'Pingüinito al viento', reparto: 'Reparto en Trelew', carga: 'Cargá la camioneta', toninas: 'Dos toninas', kart: 'Gran Premio Patagonia' };
+  const META = 4, TOTAL = Object.keys(JUEGOS).length;
   const WA = '5492804671833';
   const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
   const CFG = { apiKey: 'AIzaSyCxFaY3PkcPlxc4OHp4ZIF48oyc9aAbHFI', authDomain: 'store-trelew-juegos.firebaseapp.com', projectId: 'store-trelew-juegos', storageBucket: 'store-trelew-juegos.firebasestorage.app', messagingSenderId: '162186250573', appId: '1:162186250573:web:9e63ad5d13d4788514cf04' };
-  const aqui = (location.pathname.match(/\/(pingo|reparto|carga|toninas)\//) || [])[1];
+  const aqui = (location.pathname.match(/\/(pingo|reparto|carga|toninas|kart)\//) || [])[1];
   const ls = window.localStorage, set0 = Storage.prototype.setItem;
   const lee = k => { try { return JSON.parse(ls.getItem(k) || 'null') } catch { return null } };
   const nota = x => !x ? 0 : (x.fin ? 1e6 : 0) + (x.u || 0) * 1e3 + [...(x.best || []), ...(x.st || [])].reduce((a, b) => a + (+b || 0), 0);
@@ -34,8 +35,8 @@
   const modal = document.createElement('div'); modal.id = 'premio'; modal.hidden = true; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'premioT');
   const codigo = () => user ? user.uid.slice(0, 8).toUpperCase() : '';
   function abrirPremio() {
-    const txt = `¡Hola! Terminé los 4 juegos de Store Trelew y quiero mi 10% de descuento. Cuenta: ${user.email}. Código: ${codigo()}`;
-    modal.innerHTML = `<div><h2 id="premioT">¡Ganaste un 10%!</h2><p>Terminaste los cuatro juegos de Store Trelew. Mandanos un WhatsApp y te pasamos tu cupón de descuento para la tienda.</p><p>Tu código: <b>${codigo()}</b></p><a href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Pedir mi cupón por WhatsApp</a><button type="button">Cerrar</button><small>Un cupón por persona.</small></div>`;
+    const txt = `¡Hola! Llegué al final de ${META} juegos de Store Trelew y quiero mi 10% de descuento. Cuenta: ${user.email}. Código: ${codigo()}`;
+    modal.innerHTML = `<div><h2 id="premioT">¡Ganaste un 10%!</h2><p>Llegaste al final de ${META} juegos de Store Trelew. Mandanos un WhatsApp y te pasamos tu cupón de descuento para la tienda.</p><p>Tu código: <b>${codigo()}</b></p><a href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Pedir mi cupón por WhatsApp</a><button type="button">Cerrar</button><small>Un cupón por persona.</small></div>`;
     modal.hidden = false; modal.querySelector('a').focus();
     modal.querySelector('button').onclick = () => { modal.hidden = true };
   }
@@ -45,11 +46,11 @@
   function pinta() {
     const n = terminados().length;
     if (!user) {
-      box.innerHTML = `<span class="ct">Terminá los 4 juegos y ganá <b>10% de descuento</b> en la tienda (${n} de 4)</span><button type="button" data-a="in">${G}Entrar con Google para guardar tu avance</button>`;
-    } else if (n == 4) {
+      box.innerHTML = `<span class="ct">Llegá al final de ${META} de los ${TOTAL} juegos y ganá <b>10% de descuento</b> en la tienda (${Math.min(n, META)} de ${META})</span><button type="button" data-a="in">${G}Entrar con Google para guardar tu avance</button>`;
+    } else if (n >= META) {
       box.innerHTML = `<button type="button" class="pr" data-a="premio">🎁 ¡Ganaste 10%! Pedí tu cupón</button><button type="button" class="ch" data-a="out">Salir (${user.displayName?.split(' ')[0] || user.email})</button>`;
     } else {
-      box.innerHTML = `<span class="ct">Hola ${user.displayName?.split(' ')[0] || ''}: llevás <b>${n} de 4</b> juegos terminados. Al completar los cuatro ganás 10% de descuento.</span><button type="button" class="ch" data-a="out">Salir</button>`;
+      box.innerHTML = `<span class="ct">Hola ${user.displayName?.split(' ')[0] || ''}: llevás <b>${n} de ${META}</b> juegos terminados. Al llegar al final de ${META} de los ${TOTAL} ganás 10% de descuento.</span><button type="button" class="ch" data-a="out">Salir</button>`;
     }
   }
   box.onclick = async e => {
@@ -112,7 +113,7 @@
 
   function monta() {
     const m = document.getElementById('menu'); if (!m) return;
-    const b0=m.querySelector('button');b0&&b0.parentElement===m?b0.after(box):m.appendChild(box); document.body.appendChild(modal); pinta();
+    const ph=document.getElementById('cuentaAqui'),b0=m.querySelector('button');ph?ph.replaceWith(box):b0&&b0.parentElement===m?b0.after(box):m.appendChild(box); document.body.appendChild(modal); pinta();
     carga().catch(e => console.warn('cuenta', e));
   }
   document.readyState == 'loading' ? addEventListener('DOMContentLoaded', monta) : monta();
