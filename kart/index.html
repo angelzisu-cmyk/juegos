@@ -27,6 +27,7 @@ h1 b{color:#ffd23f;font-weight:400}
 .chip{border:0;border-radius:999px;padding:9px 16px;font:800 15px Nunito;cursor:pointer;background:#ffffff22;color:#fff;border:2px solid #fff6}
 .chip[aria-pressed=true]{background:#fff;color:#3a1660}
 a.chip{text-decoration:none;background:#8a3fb0;border-color:#8a3fb0}
+.mus span{font-size:22px}.mus .mName{min-width:190px}
 .help{font-size:13px;opacity:.9;max-width:600px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}
 #hud[hidden]{display:none}
@@ -94,6 +95,7 @@ th{background:#8a3fb0;color:#fff}
     <button class="chip" data-d="0" aria-pressed="true">Tranqui</button>
     <button class="chip" data-d="1" aria-pressed="false">Difícil</button>
   </div>
+  <div class="row mus"><span>🎵</span><button class="chip mPrev">◀</button><button class="chip mName" aria-pressed="true">Costanera</button><button class="chip mNxt">▶</button></div>
   <button class="btn" id="go">¡A correr!</button>
   <div class="row"><a class="chip" href="https://www.storetrelew.com.ar" target="_blank" rel="noopener">Visitar Store Trelew</a></div>
   <div class="help" id="help">Flechas o WASD para manejar, espacio para derrapar (soltá para el turbo), X para usar el item, P para pausar. En el celu acelera solo.</div>
@@ -112,6 +114,7 @@ th{background:#8a3fb0;color:#fff}
 
 <div class="ov" id="pauseOv" hidden>
   <h1>Pausa</h1>
+  <div class="row mus"><span>🎵</span><button class="chip mPrev">◀</button><button class="chip mName" aria-pressed="true">Costanera</button><button class="chip mNxt">▶</button></div>
   <div class="row"><button class="btn" id="resume">Seguir</button><button class="chip" id="quit">Salir al menú</button></div>
 </div>
 
@@ -409,12 +412,47 @@ let AC=null,master=null,eng=null,muted=false,musicOn=null;
 function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
  const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=600;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();eng={o,o2,f,g}}catch(e){}}
 function snd(f1,f2,dur,type='square',vol=.12){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),AC.currentTime+dur);g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+dur)}
-const MEL=[72,0,76,79,81,0,79,76,74,0,77,81,79,0,76,72, 72,0,76,79,84,0,83,81,79,0,77,76,74,76,72,0];
-const BAS=[48,48,55,55,53,53,55,55,48,48,55,55,53,55,48,48];
+// ---- música: temas originales hechos con el sintetizador del navegador ----
+const nf=n=>440*2**((n-69)/12);
+const bars=(roots,f)=>roots.flatMap(r=>f(r));
+const SONGS=[
+ {n:'Costanera',bpm:150,lead:'square',lv:.045,
+  mel:[72,0,76,79,81,0,79,76,74,0,77,81,79,0,76,72, 72,0,76,79,84,0,83,81,79,0,77,76,74,76,72,0],
+  bas:bars([48,55,53,55,48,55,53,48],r=>[r,0,r,0]).slice(0,32),bt:'triangle',dr:'k-h-s-h-k-hks-h-'},
+ {n:'Viento patagónico',bpm:172,lead:'sawtooth',lv:.032,
+  mel:[69,0,72,74,76,0,74,72, 74,0,72,69,67,69,0,0, 69,0,72,74,76,79,81,0, 79,76,74,72,74,76,69,0],
+  bas:bars([45,45,41,43],r=>[r,r,r+12,r,r,r+12,r,r]),bt:'square',bv:.05,dr:'k-skk-s-k-skk-ss'},
+ {n:'Cumbia de la costa',bpm:200,lead:'square',lv:.04,lead2:'triangle',
+  mel:[74,74,0,72,70,0,69,0, 67,69,70,0,69,0,0,0, 74,74,0,76,77,0,76,74, 72,74,76,0,74,0,0,0],
+  bas:bars([50,48,46,45],r=>[r,0,0,0,r+7,0,0,0]),bt:'triangle',bv:.13,dr:'k-g-sgg-k-g-sgg-'},
+ {n:'Noche en el puerto',bpm:118,lead:'triangle',lv:.07,
+  mel:[76,0,0,0,74,0,72,0, 72,0,0,0,0,0,0,0, 72,0,0,0,74,0,76,0, 74,0,0,0,0,0,0,0],
+  arp:bars([57,53,48,55],r=>{const c=r==57?[0,3,7,12]:[0,4,7,12];return[...c,...c].map(x=>r+12+x)}),
+  bas:bars([45,41,48,43],r=>[r,r+12,r,r+12,r,r+12,r,r+12]),bt:'sawtooth',bv:.035,dr:'k-h-s-h-k-h-s-hh'},
+ {n:'Sin música',off:true}];
+let song=+(localStorage.getItem('kartMusic')||0)%SONGS.length;
+let noiseB=null;
+function noise(t,dur,f,type,vol){if(!noiseB){noiseB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseB;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(master);s.start(t);s.stop(t+dur)}
+function tone(t,n,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=nf(n);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur*.95);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur)}
+function drum(t,c){if(c=='k'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2)}
+ else if(c=='s')noise(t,.12,1800,'highpass',.12);else if(c=='h')noise(t,.04,7000,'highpass',.05);else if(c=='g')noise(t,.05,3200,'bandpass',.09)}
 let mStep=0,mNext=0;
-function music(){if(!AC||muted||!musicOn)return;const bpm=150,dt=60/bpm/2;while(mNext<AC.currentTime+.15){const t=mNext;const n=MEL[mStep%32];if(n){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+dt*.9);o.connect(g);g.connect(master);o.start(t);o.stop(t+dt)}
- if(mStep%2==0){const b=BAS[(mStep/2|0)%16];const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=440*2**((b-69)/12);g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+dt*1.8);o.connect(g);g.connect(master);o.start(t);o.stop(t+dt*2)}
- mStep++;mNext+=dt}}
+function music(){const S=SONGS[song];if(!AC||muted||!musicOn||S.off)return;const dt=60/S.bpm/2;
+ while(mNext<AC.currentTime+.15){const t=mNext,i=mStep;const n=S.mel[i%S.mel.length];
+  if(n){let len=1;while(len<4&&!S.mel[(i+len)%S.mel.length]&&S.lead=='triangle')len++;tone(t,n,dt*len,S.lead,S.lv);if(S.lead2)tone(t,n-12,dt,S.lead2,S.lv*.8)}
+  if(S.arp)tone(t,S.arp[i%S.arp.length],dt,'square',.018);
+  const b=S.bas[i%S.bas.length];if(b)tone(t,b,dt*1.8,S.bt,S.bv||.09);
+  const d=S.dr[i%S.dr.length];if(d!='-')drum(t,d);
+  mStep++;mNext+=dt}}
+function showSong(){document.querySelectorAll('.mName').forEach(b=>b.textContent=SONGS[song].n)}
+function pickSong(dir){audio();if(AC&&AC.state=='suspended')AC.resume();song=(song+dir+SONGS.length)%SONGS.length;localStorage.setItem('kartMusic',song);showSong();mStep=0;if(AC)mNext=AC.currentTime+.08;
+ // en el menú y en la pausa se escucha de muestra
+ if(mode=='menu'||mode=='pause'){musicOn=!SONGS[song].off}}
+document.querySelectorAll('.mPrev').forEach(b=>b.onclick=()=>pickSong(-1));
+document.querySelectorAll('.mNxt').forEach(b=>b.onclick=()=>pickSong(1));
+document.querySelectorAll('.mName').forEach(b=>b.onclick=()=>pickSong(0));
+showSong();
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:.55};
 
 /* ================= carrera ================= */
@@ -427,7 +465,7 @@ function newKart(ci,slot,ai){const i0=(N-6-Math.floor(slot/2)*5)%N;const p=pts[i
 function setupRace(){karts.forEach(k=>scene.remove(k.g));hazards.forEach(h=>scene.remove(h.m));hazards.length=0;boxes.forEach(b=>{b.t=0;b.m.visible=true});
  const order=[0,1,2,3,4].filter(c=>c!=charSel);karts=[];order.forEach((c,s)=>karts.push(newKart(c,s,true)));me=newKart(charSel,4,false);karts.push(me);
  raceT=0;count=3.999;finishOrder=[];mode='count';$('hud').hidden=false;$('touch').hidden=!touchMode;$('menu').hidden=$('fin').hidden=$('pauseOv').hidden=true;
- audio();if(AC&&AC.state=='suspended')AC.resume();musicOn=true;if(AC)mNext=AC.currentTime+.1}
+ audio();if(AC&&AC.state=='suspended')AC.resume();musicOn=true;mStep=0;if(AC)mNext=AC.currentTime+.1}
 function toast(t,ms=1200){$('toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').textContent='',ms)}
 function useItem(k){if(!k.item||k.roll>0)return;const it=k.item;k.item=null;
  if(it=='turbo'){k.boost=Math.max(k.boost,1.6);if(k==me){snd(200,900,.5,'sawtooth',.12);toast('¡Turbo!')}}
@@ -538,7 +576,7 @@ function step(dt){scenery(dt);
   const t=((T*.012)%1+1)%1,i=Math.floor(t*N)%N,p=pts[i],q=pts[(i+40)%N];cam.position.set(p.x-NOR[i].x*30,26,p.z-NOR[i].z*30);cam.lookAt(q.x+40,0,q.z);if(eng)eng.g.gain.value=0}
  stepParts(dt);music()}
 let last=performance.now();
-function loop(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(!manual&&mode!='pause')step(dt);sunFollow();R.render(scene,cam);requestAnimationFrame(loop)}
+function loop(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(!manual&&mode!='pause')step(dt);if(mode=='pause')music();sunFollow();R.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ================= controles ================= */
