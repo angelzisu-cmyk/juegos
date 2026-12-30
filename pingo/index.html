@@ -151,7 +151,7 @@ let S={u:0,best:[],fin:0,snd:1,hard:0};
 try{S={...S,...JSON.parse(localStorage.getItem('pingo')||'{}')}}catch{}
 while(S.best.length<L.length)S.best.push(0);if(S.u==2&&S.best[2])S.u=3;
 const save=()=>{try{localStorage.setItem('pingo',JSON.stringify(S))}catch{}};
-let mode='menu',li=0,lv=L[0],P,E,solid,crates,plats,floes,whales,fish,shells,parts=[],rolls,cam=0,t=0,hearts,nf,ns,cpOn,respawn,gust=0,shake=0,done=0,W=800,H=540,sc=1,oy=0,muertes=0;
+let VX=0,VG=0,FK=0,mode='menu',li=0,lv=L[0],P,E,solid,crates,plats,floes,whales,fish,shells,parts=[],rolls,cam=0,t=0,hearts,nf,ns,cpOn,respawn,gust=0,shake=0,done=0,W=800,H=540,sc=1,oy=0,muertes=0;
 const K={l:0,r:0,j:0,s:0},R=(i)=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
 const key=(x,y)=>x+','+y;
 function load(i,keep){
@@ -196,7 +196,7 @@ function hurt(fall){
  if(hearts<=0){mode='over';return setTimeout(()=>mode=='over'&&menu('over'),500)}
  if(fall)spawn();else{P.inv=100;P.vy=-9;P.vx=-P.d*6;P.sl=0}}
 function step(){
- t++;if(shake)shake--;
+ t++;VX+=1+gust*6;VG+=gust;FK+=gust?1/6:1/15;if(shake)shake--;
  floes.forEach(f=>{const n=f.bx+Math.sin(t/70+f.i*2)*f.r;f.dx=n-f.x;f.x=n});
  whales.forEach(w=>{if(w.sq)w.sq--});
  parts=parts.filter(p=>(p.x+=p.vx,p.y+=p.vy,p.txt||(p.vy+=.22),--p.l>0));
@@ -290,7 +290,7 @@ function faro(x){const y=GY*T,on=done>0;c.save();c.translate(x,y);
 const URLT='www.storetrelew.com.ar';let UW=0,PT=0;
 function avion(top,hh){ // avioneta que remolca el cartel con la web
  c.font='400 23px "Titan One",Nunito,sans-serif';c.textAlign='left';if(t%60==1||!UW)UW=c.measureText(URLT).width;
- const bw=UW+34,tot=W+bw+330,x=((t-PT)*1.5+60)%tot-60,y=top+Math.max(96,hh*.2)+Math.sin(t/50)*6;
+ const bw=UW+34,tot=W+bw+330,x=((((t-PT)*1.5-cam*.15+60)%tot)+tot)%tot-60,y=top+Math.max(96,hh*.2)+Math.sin(t/50)*6;
  const L0=x-96-bw,f=q=>calm?0:Math.sin(q/34+t/9)*3.2;
  c.strokeStyle=lv.ice?'#ffffffaa':'#14272e99';c.lineWidth=1.6;for(const s of[-15,15]){c.beginPath();c.moveTo(x-42,y+2);c.lineTo(x-96,y+s+f(bw));c.stroke()}
  c.fillStyle='#fff8ea';c.beginPath();for(let q=0;q<=bw;q+=10)c.lineTo(L0+q,y-19+f(q));c.lineTo(x-96,y-19+f(bw));c.lineTo(x-96,y+19+f(bw));for(let q=bw;q>=0;q-=10)c.lineTo(L0+q,y+19+f(q));c.lineTo(L0,y+19+f(0));c.lineTo(L0+11,y+f(0));c.closePath();c.fill();c.strokeStyle='#9b59b6';c.lineWidth=3;c.lineJoin='round';c.stroke();
@@ -307,7 +307,7 @@ function back(top,bot){
  const hh=GY*T-top,[sc2,sx,sy,sr]=lv.sun,X=W*sx,Y=top+hh*sy+20;c.globalAlpha=.25;el(X,Y,sr*1.7,sr*1.7,0,sc2);c.globalAlpha=1;el(X,Y,sr,sr,0,sc2);
  if(lv.ice){for(let i=0;i<70;i++){c.globalAlpha=.35+.6*Math.abs(Math.sin(t/60+i));c.fillStyle='#fff';const s=1+R(i)*2;c.fillRect(R(i+9)*W,top+R(i+50)*hh*.6,s,s)}
   for(let k=0;k<3;k++){c.globalAlpha=.13;c.fillStyle=['#6dffc9','#73c7ff','#b58cff'][k];c.beginPath();for(let x=0;x<=W+30;x+=30)c.lineTo(x,top+hh*(.2+k*.07)+Math.sin(x/130+t/110+k)*26);for(let x=W+30;x>=0;x-=30)c.lineTo(x,top+hh*(.4+k*.07)+Math.sin(x/170+t/90+k)*30);c.fill()}c.globalAlpha=1}
- else for(let i=0;i<7;i++){const s=.7+R(i)*.9,x=((R(i+3)*1500-cam*.08*s-(calm?0:t*.12*(1+gust*6)))%1500+1500)%1500-150,y=top+hh*(.1+R(i+7)*.36);c.globalAlpha=.8;el(x,y,46*s,12*s,0,'#fff');el(x+20*s,y-10*s,24*s,14*s,0,'#fff');el(x-14*s,y-7*s,19*s,11*s,0,'#fff');c.globalAlpha=1}
+ else for(let i=0;i<7;i++){const s=.7+R(i)*.9,x=((R(i+3)*1500-cam*.08*s-(calm?0:VX*.12))%1500+1500)%1500-150,y=top+hh*(.1+R(i+7)*.36);c.globalAlpha=.8;el(x,y,46*s,12*s,0,'#fff');el(x+20*s,y-10*s,24*s,14*s,0,'#fff');el(x-14*s,y-7*s,19*s,11*s,0,'#fff');c.globalAlpha=1}
  avion(top,hh);
  const ridge=(f,par,base,amp,q,flat)=>{c.fillStyle=f;c.beginPath();c.moveTo(0,GY*T);const o=cam*par,w=150,i0=Math.floor(o/w)-1;for(let i=i0;i*w-o<W+w*2;i++){const h=base+R(i+q)*amp,x=i*w-o;if(flat){c.lineTo(x+R(i+q+5)*36,GY*T-h);c.lineTo(x+w*.82,GY*T-h+6)}else{c.lineTo(x,GY*T-h*.55);c.lineTo(x+w*.45,GY*T-h*1.5)}}c.lineTo(W,GY*T);c.fill()};
  ridge(lv.far,.12,90,90,3,!lv.ice);
@@ -321,7 +321,7 @@ const LOGO=new Image();LOGO.src=$('logo').src;
 const FC=document.createElement('canvas');FC.width=312;FC.height=336;let FT=-1;
 function bandera(x){const y=GY*T,w=156,top=y-262;
  c.fillStyle='#0002';c.beginPath();c.ellipse(x+3,y-1,16,4,0,0,TAU);c.fill();rr(x-4,top-8,8,y-top+8,3,'#e9e1cf');c.fillStyle='#0002';c.fillRect(x+1,top-6,3,y-top+6);el(x,top-12,8,8,0,'#ffd166');
- if(FT!=t){FT=t;const g=FC.getContext('2d');g.clearRect(0,0,312,336);const n=78,cw=4,z=LOGO.naturalWidth/236,k=t/(gust?6:15);
+ if(FT!=t){FT=t;const g=FC.getContext('2d');g.clearRect(0,0,312,336);const n=78,cw=4,z=LOGO.naturalWidth/236,k=FK;
   for(let i=0;i<n;i++){const q=i/n,o=40+(calm?0:Math.round(Math.sin(q*5.2-k)*q*(8+gust*7)*2)),X=i*cw,u=X-38;g.fillStyle='#9b59b6';g.fillRect(X,o,cw,256);
    if(u>=0&&u<236&&z)g.drawImage(LOGO,u*z,0,cw*z,LOGO.naturalHeight,X,o+10,cw,236);
    const sh=calm?0:Math.cos(q*5.2-k)*q*.2;g.fillStyle=sh>0?`rgba(0,0,0,${sh})`:`rgba(255,255,255,${-sh*.7})`;g.fillRect(X,o,cw,256)}}
